@@ -50,24 +50,53 @@ let W,H,D;
 function rs(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D}
 addEventListener('resize',rs);rs();
 
-/* ---- Тексты (можно менять) ---- */
-const CAPS=['Ты — мой самый нежный цветок','Моё сердце рядом с тобой','Рядом с тобой всё становится теплее','Ты делаешь мои дни светлее','Ты — мой свет в любую ночь','Ты — моя звезда'];
+/* ---- Тексты ---- */
+const CAPS=['Ты — моя прекрасная роза','Моё сердце рядом с тобой','Рядом с тобой всё становится теплее','Ты делаешь мои дни светлее','Ты — мой свет в любую ночь','Ты — моя звезда'];
 
-/* ---- ТОЛЬКО СЕРДЕЧКИ ---- */
+/* ---- СИМВОЛЫ ---- */
 const CH=['♥','♥','♥','♡']; 
 
 /* ---- Фигуры из частиц ---- */
-const N=1000;
+const N=1200;
 const cl=(c,u)=>typeof c=='function'?c(u):c;
 const disk=(x,y,r,c)=>()=>{const a=rnd()*TAU,u=Math.sqrt(rnd());return[x+Math.cos(a)*u*r,y+Math.sin(a)*u*r,cl(c,u)]};
 const ell=(x,y,rx,ry,rot,c)=>()=>{const a=rnd()*TAU,u=Math.sqrt(rnd()),px=Math.cos(a)*u*rx,py=Math.sin(a)*u*ry,cs=Math.cos(rot),sn=Math.sin(rot);return[x+px*cs-py*sn,y+px*sn+py*cs,cl(c,u)]};
+
 function build(parts){const tw=parts.reduce((a,p)=>a+p[0],0),o=[];
  parts.forEach((p,i)=>{const n=i==parts.length-1?N-o.length:Math.round(N*p[0]/tw);for(let k=0;k<n;k++){const q=p[1]();o.push({x:q[0],y:q[1],h:q[2][0],s:q[2][1],l:Math.min(92,q[2][2]+(rnd()-.5)*12)})}});return o}
-const rose=build([
- [560,()=>{const t=rnd(),a=t*18,r=.44*(.25+.75*t)*(.92+.08*Math.cos(5*a))*(1+(rnd()-.5)*.1);return[r*Math.cos(a),-.4+r*Math.sin(a)*.92,[350,85,34+t*26]]}],
- [160,disk(0,-.4,.3,u=>[352,80,30+u*10])],
- [130,()=>{const u=rnd();return[Math.sin(u*2.2)*.05,-.02+u*.92,[130,45,30+rnd()*18]]}],
- [75,ell(.2,.5,.17,.07,-.6,[135,50,38])],[75,ell(-.2,.65,.17,.07,.6,[135,50,38])]]);
+
+/* ---- РОЗА ---- */
+const rose = build([
+  [250, () => {
+    const t = rnd() * 12; 
+    const r = 0.03 + t * 0.012; 
+    return [Math.cos(t * 2.5) * r, Math.sin(t * 2.5) * r - 0.1, [350, 85, 30 + t * 2]];
+  }],
+  [400, () => {
+    const a = rnd() * TAU;
+    const u = Math.pow(rnd(), 0.5); 
+    const r = 0.1 + u * 0.25;
+    return [Math.cos(a) * r * 1.2, Math.sin(a) * r * 0.9 + 0.05, [340 + rnd() * 20, 75 + rnd() * 15, 40 + u * 25]];
+  }],
+  [200, () => {
+    const a = rnd() * TAU;
+    const u = Math.pow(rnd(), 0.3);
+    const r = 0.25 + u * 0.15;
+    return [Math.cos(a) * r * 1.4, Math.sin(a) * r * 1.0 + 0.1, [330 + rnd() * 20, 70 + rnd() * 20, 50 + u * 15]];
+  }],
+  [150, () => {
+    const isStem = rnd() > 0.4;
+    if (isStem) {
+      const y = 0.3 + rnd() * 0.5;
+      return [(rnd() - 0.5) * 0.05, y, [120, 60, 30 + rnd() * 15]];
+    } else {
+      const side = rnd() > 0.5 ? 1 : -1;
+      const y = 0.4 + rnd() * 0.3;
+      return [side * (0.1 + rnd() * 0.15), y, [130, 65, 30 + rnd() * 20]];
+    }
+  }]
+]);
+
 const heart=build([[1,()=>{const t=rnd()*TAU,u=Math.sqrt(rnd()),v=16*Math.pow(Math.sin(t),3)/18,w=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))/18;return[v*u,(w+.33)*u-.33,[346,88,42+(1-u)*22]]}]]);
 const brown=[28,45,45],tan=[32,50,72],dk=[20,30,14];
 const bear=build([[250,disk(0,-.35,.38,brown)],[45,disk(-.3,-.68,.14,brown)],[45,disk(.3,-.68,.14,brown)],[18,disk(-.3,-.68,.07,tan)],[18,disk(.3,-.68,.07,tan)],
@@ -107,11 +136,9 @@ const go=p=>{phase=p;t0=performance.now()};
 const ez=x=>x<0?0:x>1?1:x*x*(3-2*x);cp=(x,a,b)=>x<a?a:x>b?b:x;
 function setCap(s){clearTimeout(capT);cap.style.opacity=0;capT=setTimeout(()=>{cap.textContent=s;if(s)cap.style.opacity=1},550)}
 
-/* ---- ГЛАВНОЕ: ШИРОКИЕ ФИГУРЫ ---- */
 function geo(){
   const ew=Math.min(W*.62,300);
-  // scW делает фигуру шире по горизонтали, scH оставляет высоту прежней
-  return {ew, ex:W/2, ey:H*(.5+.34*ef), cx:W/2, cy:H*.42, scW:Math.min(W*.50,H*.40), scH:Math.min(W*.30,H*.24)};
+  return {ew, ex:W/2, ey:H*(.5+.34*ef), cx:W/2, cy:H*.42, sc:Math.min(W*.42,H*.26)};
 }
 function resetP(){const g=geo();P.forEach(p=>{p.x=g.ex;p.y=g.ey})}
 function begin(){btn.classList.remove('pulse');btn.textContent='♪';mt0=performance.now();shapeI=0;chT=performance.now();go('playing')}
@@ -156,24 +183,23 @@ function frame(now){
 
  const show=phase!=='gate';
  if(show){
-  const bob=Math.sin(clock*1.3)*g.scH*.035,cyb=g.cy+bob;
-  const gl=ctx.createRadialGradient(g.cx,cyb,0,g.cx,cyb,g.scW*1.2);gl.addColorStop(0,`hsla(${HUE[shapeI]},90%,50%,${.22*ri})`);gl.addColorStop(1,'transparent');ctx.fillStyle=gl;ctx.fillRect(0,0,W,H);
+  const bob=Math.sin(clock*1.3)*g.sc*.035,cyb=g.cy+bob;
+  const gl=ctx.createRadialGradient(g.cx,cyb,0,g.cx,cyb,g.sc*1.5);gl.addColorStop(0,`hsla(${HUE[shapeI]},90%,50%,${.22*ri})`);gl.addColorStop(1,'transparent');ctx.fillStyle=gl;ctx.fillRect(0,0,W,H);
   envBack(g.ex,g.ey,g.ew,open);
   
-  const tg=SH[shapeI],a=Math.sin(clock*1.1)*.55,ca=Math.cos(a),mt=(now-chT)/1000,sw=mt<1.5?Math.sin(mt*Math.PI/1.5)*g.scH*.3:0;
+  const tg=SH[shapeI],a=Math.sin(clock*1.1)*.55,ca=Math.cos(a),mt=(now-chT)/1000,sw=mt<1.5?Math.sin(mt*Math.PI/1.5)*g.sc*.3:0;
   const kk=1-Math.exp(-dt*((phase==='rise'||phase==='exit')?9:5)),kc=1-Math.exp(-dt*3);
   const baseHue=HUE[shapeI];
   
-  // Толще и крупнее
-  ctx.font=`bold ${Math.max(12,g.scH*.12)}px "Arial", sans-serif`; 
+  // Убран shadowBlur, размер шрифта сделан аккуратным, чтобы символы читались отдельно
+  ctx.font=`bold ${Math.max(8,g.sc*.075)}px Arial, sans-serif`; 
   ctx.textAlign='center';ctx.textBaseline='middle';
   
   for(let i=0;i<N;i++){
    const p=P[i],T=tg[i];
-   // ИСПОЛЬЗУЕМ scW для ширины и scH для высоты!
-   let sx=g.cx+T.x*g.scW*ca,sy=cyb+T.y*g.scH+Math.sin(clock*1.6+i*.07)*g.scH*.012;
+   let sx=g.cx+T.x*g.sc*ca,sy=cyb+T.y*g.sc+Math.sin(clock*1.6+i*.07)*g.sc*.012;
    if(sw){sx+=Math.cos(i)*sw;sy+=Math.sin(i*1.7)*sw}
-   sx+=T.x*Math.sin(a)*g.scW*.04*T.y;
+   sx+=T.x*Math.sin(a)*g.sc*.04*T.y;
    const r=ez(cp(ri*1.5-p.d*.5,0,1)),mx=g.ex+(p.d-.5)*g.ew*.08,tx=mx+(sx-mx)*r,ty=g.ey+(sy-g.ey)*r;
    
    p.x+=(tx-p.x)*kk;p.y+=(ty-p.y)*kk;p.h+=(T.h-p.h)*kc;p.s+=(T.s-p.s)*kc;p.l+=(T.l-p.l)*kc;
