@@ -53,8 +53,8 @@ addEventListener('resize',rs);rs();
 /* ---- Тексты (можно менять) ---- */
 const CAPS=['Ты — мой самый нежный цветок','Моё сердце рядом с тобой','Рядом с тобой всё становится теплее','Ты делаешь мои дни светлее','Ты — мой свет в любую ночь','Ты — моя звезда'];
 
-/* ---- СИМВОЛЫ КОДА вместо сердец ---- */
-const CH=['{','}','<','>','/',';','=','(',')','[',']','$','#','@','!','&','*','+','~','%','^','|',':','\\'];
+/* ---- ТОЛЬКО СЕРДЕЧКИ ---- */
+const CH=['♥','♥','♥','♡']; 
 
 /* ---- Фигуры из частиц ---- */
 const N=1000;
@@ -81,9 +81,9 @@ const bunny=build([[70,ell(-.16,-.7,.1,.3,-.12,wh)],[70,ell(.16,-.7,.1,.3,.12,wh
 const moon=build([[850,()=>{let x,y;do{const a=rnd()*TAU,d=Math.sqrt(rnd())*.78;x=Math.cos(a)*d;y=Math.sin(a)*d-.08}while(Math.hypot(x-.34,y+.2)<.64);return[x,y,[45,90,70+rnd()*10]]}],[120,()=>[(rnd()-.5)*1.7,(rnd()-.5)*1.7,[50,80,86]]]]);
 const star=build([[1,()=>{const a=rnd()*TAU,R=.34+.5*Math.pow(Math.abs(Math.cos(2.5*a)),3),d=Math.sqrt(rnd());return[Math.cos(a+Math.PI/2)*R*d,-Math.sin(a+Math.PI/2)*R*d-.02,[48,95,58+(1-d)*24]]}]]);
 
-/* ---- Разные цвета для каждой фигуры (по оттенку) ---- */
+/* ---- Разные цвета ---- */
 const SH=[rose,heart,bear,bunny,moon,star];
-const HUE=[350,300,30,200,270,48]; // роза-красный, сердце-пурпур, мишка-янтарь, зайка-голубой, луна-фиолет, звезда-золото
+const HUE=[350,300,30,200,270,48]; 
 
 const P=Array.from({length:N},()=>({x:0,y:0,h:350,s:80,l:50,d:rnd(),c:CH[Math.floor(rnd()*CH.length)]}));
 const AMB=Array.from({length:26},()=>({x:rnd(),y:rnd(),v:.01+rnd()*.03,z:6+rnd()*10,p:rnd()*TAU,h:rnd()<.5}));
@@ -106,7 +106,13 @@ const DEMO=58,SEG=6.5;
 const go=p=>{phase=p;t0=performance.now()};
 const ez=x=>x<0?0:x>1?1:x*x*(3-2*x);cp=(x,a,b)=>x<a?a:x>b?b:x;
 function setCap(s){clearTimeout(capT);cap.style.opacity=0;capT=setTimeout(()=>{cap.textContent=s;if(s)cap.style.opacity=1},550)}
-function geo(){const ew=Math.min(W*.62,300);return{ew,ex:W/2,ey:H*(.5+.34*ef),cx:W/2,cy:H*.42,sc:Math.min(W*.38,H*.22)}}
+
+/* ---- ГЛАВНОЕ: ШИРОКИЕ ФИГУРЫ ---- */
+function geo(){
+  const ew=Math.min(W*.62,300);
+  // scW делает фигуру шире по горизонтали, scH оставляет высоту прежней
+  return {ew, ex:W/2, ey:H*(.5+.34*ef), cx:W/2, cy:H*.42, scW:Math.min(W*.50,H*.40), scH:Math.min(W*.30,H*.24)};
+}
 function resetP(){const g=geo();P.forEach(p=>{p.x=g.ex;p.y=g.ey})}
 function begin(){btn.classList.remove('pulse');btn.textContent='♪';mt0=performance.now();shapeI=0;chT=performance.now();go('playing')}
 function startMusic(){btn.classList.add('press');setTimeout(()=>btn.classList.remove('press'),300);cur.style.opacity=0;
@@ -141,31 +147,42 @@ function frame(now){
  else if(phase==='done'){ef=1-ez(d/1.6);if(d>2.4)again.classList.add('on')}
  if(phase==='exit'&&d<.05)setCap('');
 
- g=geo();ctx.setTransform(D,0,0,D,0,0);ctx.fillStyle='#07040a';ctx.fillRect(0,0,W,H);
+ g=geo();
+ ctx.setTransform(D,0,0,D,0,0);ctx.fillStyle='#07040a';ctx.fillRect(0,0,W,H);
+ 
  /* фон */
- AMB.forEach(a=>{a.y-=a.v*dt;if(a.y<-.05){a.y=1.05;a.x=rnd()}const x=a.x*W+Math.sin(clock*.6+a.p)*14,y=a.y*H;ctx.globalAlpha=.14+.1*Math.sin(clock+a.p);ctx.fillStyle=a.h?'#ff8fa8':'#7dd3fc';ctx.font=a.z+'px "Courier New",monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(a.h?'{':'<>',x,y)});ctx.globalAlpha=1;
+ AMB.forEach(a=>{a.y-=a.v*dt;if(a.y<-.05){a.y=1.05;a.x=rnd()}const x=a.x*W+Math.sin(clock*.6+a.p)*14,y=a.y*H;ctx.globalAlpha=.14+.1*Math.sin(clock+a.p);ctx.fillStyle=a.h?'#ff8fa8':'#7dd3fc';ctx.font=a.z+'px "Courier New",monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(a.h?'♥':'<>',x,y)});
+ ctx.globalAlpha=1;
+
  const show=phase!=='gate';
  if(show){
-  const bob=Math.sin(clock*1.3)*g.sc*.035,cyb=g.cy+bob;
-  const gl=ctx.createRadialGradient(g.cx,cyb,0,g.cx,cyb,g.sc*1.5);gl.addColorStop(0,`hsla(${HUE[shapeI]},90%,50%,${.22*ri})`);gl.addColorStop(1,'transparent');ctx.fillStyle=gl;ctx.fillRect(0,0,W,H);
+  const bob=Math.sin(clock*1.3)*g.scH*.035,cyb=g.cy+bob;
+  const gl=ctx.createRadialGradient(g.cx,cyb,0,g.cx,cyb,g.scW*1.2);gl.addColorStop(0,`hsla(${HUE[shapeI]},90%,50%,${.22*ri})`);gl.addColorStop(1,'transparent');ctx.fillStyle=gl;ctx.fillRect(0,0,W,H);
   envBack(g.ex,g.ey,g.ew,open);
-  /* частицы — символы кода, цвет из HUE текущей фигуры */
-  const tg=SH[shapeI],a=Math.sin(clock*1.1)*.55,ca=Math.cos(a),mt=(now-chT)/1000,sw=mt<1.5?Math.sin(mt*Math.PI/1.5)*g.sc*.3:0;
+  
+  const tg=SH[shapeI],a=Math.sin(clock*1.1)*.55,ca=Math.cos(a),mt=(now-chT)/1000,sw=mt<1.5?Math.sin(mt*Math.PI/1.5)*g.scH*.3:0;
   const kk=1-Math.exp(-dt*((phase==='rise'||phase==='exit')?9:5)),kc=1-Math.exp(-dt*3);
   const baseHue=HUE[shapeI];
-  ctx.font=`bold ${Math.max(11,g.sc*.11)}px "Courier New",monospace`; // толще и крупнее
+  
+  // Толще и крупнее
+  ctx.font=`bold ${Math.max(12,g.scH*.12)}px "Arial", sans-serif`; 
   ctx.textAlign='center';ctx.textBaseline='middle';
-  for(let i=0;i<N;i++){const p=P[i],T=tg[i];
-   let sx=g.cx+T.x*g.sc*ca,sy=cyb+T.y*g.sc+Math.sin(clock*1.6+i*.07)*g.sc*.012;
+  
+  for(let i=0;i<N;i++){
+   const p=P[i],T=tg[i];
+   // ИСПОЛЬЗУЕМ scW для ширины и scH для высоты!
+   let sx=g.cx+T.x*g.scW*ca,sy=cyb+T.y*g.scH+Math.sin(clock*1.6+i*.07)*g.scH*.012;
    if(sw){sx+=Math.cos(i)*sw;sy+=Math.sin(i*1.7)*sw}
-   sx+=T.x*Math.sin(a)*g.sc*.04*T.y;
+   sx+=T.x*Math.sin(a)*g.scW*.04*T.y;
    const r=ez(cp(ri*1.5-p.d*.5,0,1)),mx=g.ex+(p.d-.5)*g.ew*.08,tx=mx+(sx-mx)*r,ty=g.ey+(sy-g.ey)*r;
+   
    p.x+=(tx-p.x)*kk;p.y+=(ty-p.y)*kk;p.h+=(T.h-p.h)*kc;p.s+=(T.s-p.s)*kc;p.l+=(T.l-p.l)*kc;
    if(r<.02)continue;
-   // смешиваем цвет фигуры с индивидуальным оттенком частицы + легкая вариация
+   
    const hue=(baseHue + (p.h - baseHue)*0.15 + (i%3)*8) % 360;
    ctx.fillStyle=`hsla(${hue},${Math.max(60,p.s)|0}%,${Math.min(92,p.l+8)|0}%,${r})`;
-   ctx.fillText(p.c,p.x,p.y)}
+   ctx.fillText(p.c,p.x,p.y);
+  }
   envFront(g.ex,g.ey,g.ew,open);
  }
 }
